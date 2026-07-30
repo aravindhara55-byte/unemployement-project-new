@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBridge Local - Hyperlocal Skill Matching & Job Discovery</title>
+  <meta name="description" content="Connecting unemployed job seekers with local clients who need skilled help nearby. Register your skills, location, resume, and get hired." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/map.css" />
+</head>
+<body>
+
+  <!-- Dynamic Background Gradient Mesh -->
+  <div class="bg-mesh">
+    <div class="mesh-circle-1"></div>
+    <div class="mesh-circle-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="brand-logo" id="brand-logo-btn">
+        <div class="brand-icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <polyline points="16 11 18 13 22 9"></polyline>
+          </svg>
+        </div>
+        <span>SkillBridge<span class="gradient-text">Local</span></span>
+      </div>
+
+      <!-- Nav Modes -->
+      <nav class="nav-modes">
+        <button class="nav-mode-btn active" data-mode="seekers">
+          <span>🔍</span> Find Nearby Workers
+        </button>
+        <button class="nav-mode-btn" data-mode="register">
+          <span>📝</span> Register Profile
+        </button>
+        <button class="nav-mode-btn" data-mode="requests">
+          <span>⚡</span> Help Requests
+        </button>
+      </nav>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+          ☀️
+        </button>
+        <button class="btn-primary" id="nav-cta-btn">
+          + Register Profile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- ================= SECTION 1: FIND NEARBY WORKERS ================= -->
+      <section id="seekers-section" class="animate-fade-in">
+        <!-- Hero Header -->
+        <div class="section-header flex justify-between items-center" style="flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h1 class="section-title">Connect with <span class="gradient-text">Nearby Skilled People</span></h1>
+            <p class="section-subtitle">A simple platform for unemployed workers to publish their skills and resume, and for local clients to find nearby help directly.</p>
+          </div>
+        </div>
+
+        <!-- Skill Category Selector Pills -->
+        <div class="category-pills" id="category-pills-container">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Filter Controls Toolbar -->
+        <div class="filter-bar">
+          <!-- Search input -->
+          <div class="search-input-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="search-input" class="form-control" placeholder="Search by skill (e.g. Electrician, Plumbing, Web Tech, Repair)..." />
+          </div>
+
+          <!-- Distance Radius Slider -->
+          <div class="filter-group">
+            <div class="range-slider-wrapper">
+              <label for="radius-slider">Distance Radius:</label>
+              <input type="range" id="radius-slider" min="1" max="25" step="1" value="10" />
+              <span class="range-value" id="radius-val">10 km</span>
+            </div>
+
+            <!-- Sort By Selector -->
+            <select id="sort-select" class="form-control form-control-no-icon" style="width: auto;">
+              <option value="distance">📍 Sort: Nearest First</option>
+              <option value="rating">★ Sort: Highest Rated</option>
+              <option value="rate_asc">💵 Sort: Lowest Hourly Rate</option>
+              <option value="experience">🏆 Sort: Most Experienced</option>
+            </select>
+
+            <!-- View Mode Toggle (Grid vs Map) -->
+            <div class="view-switch">
+              <button class="view-btn active" id="grid-view-btn">
+                <span>🔲</span> Grid View
+              </button>
+              <button class="view-btn" id="map-view-btn">
+                <span>🗺️</span> Map View
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Counter Badge -->
+        <div style="margin-bottom: 1.2rem; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;" id="results-count">Registered workers near you</span>
+          <span style="font-size:0.8rem; color:var(--accent-secondary);">📍 Base Location: Downtown Central Square</span>
+        </div>
+
+        <!-- Grid View Container -->
+        <div id="workers-grid-container" class="grid grid-cols-3 gap-6">
+          <!-- Dynamically populated worker cards -->
+        </div>
+
+        <!-- Map View Container -->
+        <div id="map-wrapper-container" class="map-wrapper" style="display: none;">
+          <div id="map"></div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: JOB SEEKER REGISTRATION ================= -->
+      <section id="register-section" style="display: none;" class="animate-fade-in">
+        <div style="max-width: 760px; margin: 0 auto;" id="register-container">
+          <!-- Dynamically populated wizard -->
+        </div>
+      </section>
+
+      <!-- ================= SECTION 3: HELP REQUESTS BOARD ================= -->
+      <section id="requests-section" style="display: none;" class="animate-fade-in">
+        <div class="section-header flex justify-between items-center" style="flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h1 class="section-title">Instant <span class="gradient-text">Help Request Board</span></h1>
+            <p class="section-subtitle">Clients in your area posting urgent micro-jobs. Express interest to start working today!</p>
+          </div>
+          <button class="btn-primary" id="post-request-btn">
+            + Post Quick Help Request
+          </button>
+        </div>
+
+        <div id="requests-grid-container" class="grid grid-cols-3 gap-6">
+          <!-- Dynamically populated request cards -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Worker Resume & Detail Modal Overlay -->
+  <div class="modal-overlay" id="worker-modal-overlay">
+    <div class="modal-container" id="worker-modal-container">
+      <!-- Modal Content Populated Dynamically -->
+    </div>
+  </div>
+
+  <!-- Leaflet JS for Map -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Main ES Module Script -->
+  <script type="module" src="js/app.js"></script>
+
+  <script>
+    // Nav CTA Quick Link
+    document.getElementById('nav-cta-btn').addEventListener('click', () => {
+      document.querySelector('[data-mode="register"]').click();
+    });
+    document.getElementById('brand-logo-btn').addEventListener('click', () => {
+      document.querySelector('[data-mode="seekers"]').click();
+    });
+  </script>
+</body>
+</html>
